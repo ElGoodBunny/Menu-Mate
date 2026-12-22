@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart' hide Config;
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
@@ -81,6 +81,11 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
   }
 
   Future<void> _analyzeMenu() async {
+    if (!Config.hasServer) {
+      setState(() => _error = Config.serverMissing);
+      return;
+    }
+
     setState(() {
       _isAnalyzing = true;
       _error = null;
@@ -88,27 +93,24 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
 
     try {
       final appState = context.read<AppState>();
-      final profile = appState.profil;
+      final profile = appState.nutzerprofil;
 
       final response = await http.post(
         Uri.parse('${Config.apiBaseUrl}/api/restaurantmenu/analyze'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${await appState.getIdToken()}',
         },
         body: jsonEncode({
           'restaurantId': _osmId ?? _restaurantName.hashCode.toString(),
           'osmId': _osmId,
           'restaurantName': _restaurantName,
           'website': _websiteMenu ?? _website, // Prioritize menu-specific URL
-          'profile': profile != null
-              ? {
+          'profile': {
                   'allergien': profile.allergien,
                   'praeferenzen': profile.praeferenzen,
                   'ziele': profile.ziele,
                   'religion': profile.religion,
-                }
-              : null,
+                },
         }),
       );
 
@@ -175,6 +177,11 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
   }
 
   Future<void> _uploadMenuPhoto(ImageSource source) async {
+    if (!Config.hasServer) {
+      setState(() => _error = Config.serverMissing);
+      return;
+    }
+
     final pickedFile = await _imagePicker.pickImage(
       source: source,
       maxWidth: 1920,
@@ -191,7 +198,6 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
 
     try {
       if (!mounted) return;
-      final appState = context.read<AppState>();
       final imageBytes = await File(pickedFile.path).readAsBytes();
       final base64Image = base64Encode(imageBytes);
 
@@ -199,7 +205,6 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
         Uri.parse('${Config.apiBaseUrl}/api/restaurantmenu/upload-menu'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${await appState.getIdToken()}',
         },
         body: jsonEncode({
           'restaurantId': _osmId ?? _restaurantName.hashCode.toString(),

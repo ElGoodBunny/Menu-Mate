@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:projects/services/places.dart';
@@ -40,7 +40,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
         throw Exception('Standortberechtigung verweigert.');
       }
       final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       );
 
       final results = await _places.nearbyRestaurants(

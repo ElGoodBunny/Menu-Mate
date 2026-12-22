@@ -2,63 +2,14 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models.dart';
-import 'auth_service.dart';
 
-// All calls go to the C# backend which holds the OpenAI key.
-// The Firebase JWT is attached to every request.
+// All calls go to the server, which holds the AI key.
 class ApiService {
   final String baseUrl;
-  final AuthService _auth;
 
-  ApiService({required this.baseUrl, required AuthService auth}) : _auth = auth;
+  ApiService({required this.baseUrl});
 
-  Future<Map<String, String>> _headers() async {
-    final token = await _auth.getIdToken();
-    return {
-      'Content-Type': 'application/json',
-      if (token != null) 'Authorization': 'Bearer $token',
-    };
-  }
-
-  // ── Menu Analysis ──────────────────────────────────────────────────────────
-
-  Future<Gerichtsbewertung> assessMenuText({
-    required String menuText,
-    required Nutzerprofil profile,
-  }) async {
-    final res = await http.post(
-      Uri.parse('$baseUrl/api/analyze'),
-      headers: await _headers(),
-      body: jsonEncode({
-        'menuText': menuText,
-        'profil': {
-          'allergien': profile.allergien,
-          'praeferenzen': profile.praeferenzen,
-          'ziele': profile.ziele,
-          'religion': profile.religion,
-        },
-      }),
-    );
-
-    if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('API Fehler ${res.statusCode}: ${res.body}');
-    }
-
-    final json = jsonDecode(res.body);
-    final fitStr = (json['fit'] as String).toLowerCase();
-    final fit = switch (fitStr) {
-      'high' => FitLevel.high,
-      'medium' => FitLevel.medium,
-      _ => FitLevel.low,
-    };
-
-    return Gerichtsbewertung(
-      fit: fit,
-      confidence: (json['confidence'] as num).toInt(),
-      reasons: List<String>.from(json['reasons'] ?? []),
-      warnings: List<String>.from(json['warnings'] ?? []),
-    );
-  }
+  static const _headers = {'Content-Type': 'application/json'};
 
   // ── Chat (streaming) ──────────────────────────────────────────────────────
 
@@ -98,7 +49,7 @@ class ApiService {
     final client = http.Client();
     try {
       final req = http.Request('POST', Uri.parse('$baseUrl/api/chat'));
-      req.headers.addAll(await _headers());
+      req.headers.addAll(_headers);
       req.body = jsonEncode(body);
 
       final streamed = await client.send(req);
@@ -125,7 +76,7 @@ class ApiService {
   Future<List<Conversation>> getConversations() async {
     final res = await http.get(
       Uri.parse('$baseUrl/api/chat/conversations'),
-      headers: await _headers(),
+      headers: _headers,
     );
 
     if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -141,7 +92,7 @@ class ApiService {
   Future<List<ChatMessage>> getConversation(String id) async {
     final res = await http.get(
       Uri.parse('$baseUrl/api/chat/conversations/$id'),
-      headers: await _headers(),
+      headers: _headers,
     );
 
     if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -180,43 +131,5 @@ class ApiService {
         timestamp: DateTime.now(),
       );
     }).toList();
-  }
-
-  // ── Profile ────────────────────────────────────────────────────────────────
-
-  Future<Nutzerprofil> getProfile() async {
-    final res = await http.get(
-      Uri.parse('$baseUrl/api/profile'),
-      headers: await _headers(),
-    );
-
-    if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('API Fehler ${res.statusCode}: ${res.body}');
-    }
-
-    final json = jsonDecode(res.body);
-    return Nutzerprofil(
-      allergien: List<String>.from(json['allergien'] ?? []),
-      praeferenzen: List<String>.from(json['praeferenzen'] ?? []),
-      ziele: List<String>.from(json['ziele'] ?? []),
-      religion: json['religion'] as String?,
-    );
-  }
-
-  Future<void> saveProfile(Nutzerprofil profile) async {
-    final res = await http.put(
-      Uri.parse('$baseUrl/api/profile'),
-      headers: await _headers(),
-      body: jsonEncode({
-        'allergien': profile.allergien,
-        'praeferenzen': profile.praeferenzen,
-        'ziele': profile.ziele,
-        'religion': profile.religion,
-      }),
-    );
-
-    if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('API Fehler ${res.statusCode}: ${res.body}');
-    }
   }
 }

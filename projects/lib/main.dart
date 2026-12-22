@@ -1,20 +1,15 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart' hide Config;
 import 'package:provider/provider.dart';
 
 import 'app_state.dart';
 import 'config.dart';
-import 'firebase_options.dart';
 import 'screens/home_screen.dart';
-import 'screens/login_screen.dart';
 import 'services/api_service.dart';
-import 'services/auth_service.dart';
+import 'services/profile_store.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MenuMateApp());
 }
 
@@ -43,35 +38,23 @@ class MenuMateApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authService = AuthService();
-    final apiService = ApiService(
-      baseUrl: Config.apiBaseUrl,
-      auth: authService,
-    );
-
-    return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, snapshot) {
-        return MultiProvider(
-          providers: [
-            Provider<AuthService>.value(value: authService),
-            Provider<ApiService>.value(value: apiService),
-            if (snapshot.hasData)
-              ChangeNotifierProvider(
-                create: (_) => AppState(apiService, authService)..loadProfile(),
-              ),
-          ],
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            title: 'MenuMate',
-            theme: _buildTheme(),
-            home: _AuthGate(
-              isLoggedIn: snapshot.hasData,
-              isLoading: snapshot.connectionState == ConnectionState.waiting,
-            ),
-          ),
-        );
-      },
+    return MultiProvider(
+      providers: [
+        Provider<ApiService>(
+          create: (_) => ApiService(baseUrl: Config.apiBaseUrl),
+        ),
+        ChangeNotifierProvider(
+          create: (context) =>
+              AppState(context.read<ApiService>(), ProfileStore())
+                ..loadProfile(),
+        ),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Menu Mate',
+        theme: _buildTheme(),
+        home: const HomeScreen(),
+      ),
     );
   }
 
@@ -369,22 +352,5 @@ class MenuMateApp extends StatelessWidget {
         elevation: 0,
       ),
     );
-  }
-}
-
-// ── Auth gate ─────────────────────────────────────────────────────────────────
-
-class _AuthGate extends StatelessWidget {
-  final bool isLoggedIn;
-  final bool isLoading;
-
-  const _AuthGate({required this.isLoggedIn, required this.isLoading});
-
-  @override
-  Widget build(BuildContext context) {
-    if (isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    return isLoggedIn ? const HomeScreen() : const LoginScreen();
   }
 }

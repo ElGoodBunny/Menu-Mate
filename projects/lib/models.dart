@@ -33,6 +33,20 @@ class Nutzerprofil {
     this.religion,
   });
 
+  factory Nutzerprofil.fromJson(Map<String, dynamic> json) => Nutzerprofil(
+        allergien: List<String>.from(json['allergien'] ?? const []),
+        praeferenzen: List<String>.from(json['praeferenzen'] ?? const []),
+        ziele: List<String>.from(json['ziele'] ?? const []),
+        religion: json['religion'] as String?,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'allergien': allergien,
+        'praeferenzen': praeferenzen,
+        'ziele': ziele,
+        'religion': religion,
+      };
+
   Nutzerprofil copyWith({
     List<String>? allergien,
     List<String>? praeferenzen,
@@ -81,16 +95,4 @@ class Conversation {
         updatedAt: DateTime.parse(json['updatedAt'] as String),
         messageCount: json['messageCount'] as int,
       );
-}
-
-class RestaurantMatch {
-  final String name;
-  final double distanceMeters;
-  final int menuFitPercent;
-
-  const RestaurantMatch({
-    required this.name,
-    required this.distanceMeters,
-    required this.menuFitPercent,
-  });
 }

@@ -3,15 +3,16 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'config.dart';
 import 'models.dart';
 import 'services/api_service.dart';
-import 'services/auth_service.dart';
+import 'services/profile_store.dart';
 
 class AppState extends ChangeNotifier {
   final ApiService _api;
-  final AuthService _auth;
+  final ProfileStore _store;
 
-  AppState(this._api, this._auth);
+  AppState(this._api, this._store);
 
   // ── Profile ────────────────────────────────────────────────────────────────
 
@@ -20,22 +21,29 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadProfile() async {
     try {
-      _nutzerprofil = await _api.getProfile();
-      notifyListeners();
+      _nutzerprofil = await _store.load();
     } catch (_) {
-      // Silently keep empty defaults if backend is unreachable.
+      _profileError =
+          'Dein Profil konnte nicht geladen werden. Prüfe deine Allergien.';
     }
+    notifyListeners();
   }
 
-  Future<void> updateProfile(Nutzerprofil profile) async {
-    _nutzerprofil = profile;
-    notifyListeners();
+  /// Gesetzt, wenn das gespeicherte Profil nicht lesbar war.
+  String? _profileError;
+  String? get profileError => _profileError;
+
+  /// Liefert `false`, wenn das Speichern auf dem Gerät scheitert.
+  Future<bool> updateProfile(Nutzerprofil profile) async {
     try {
-      await _api.saveProfile(profile);
-    } catch (e) {
-      _chatError = 'Profil konnte nicht gespeichert werden: $e';
-      notifyListeners();
+      await _store.save(profile);
+    } catch (_) {
+      return false;
     }
+    _nutzerprofil = profile;
+    _profileError = null;
+    notifyListeners();
+    return true;
   }
 
   // ── Active chat ────────────────────────────────────────────────────────────
@@ -58,6 +66,12 @@ class AppState extends ChangeNotifier {
 
   Future<void> sendMessage(String text, {File? imageFile}) async {
     if (text.trim().isEmpty && imageFile == null) return;
+
+    if (!Config.hasServer) {
+      _chatError = Config.serverMissing;
+      notifyListeners();
+      return;
+    }
 
     _chatError = null;
     _conversationId ??= _generateUuid();
@@ -124,6 +138,7 @@ class AppState extends ChangeNotifier {
   bool get isLoadingConversations => _isLoadingConversations;
 
   Future<void> loadConversations() async {
+    if (!Config.hasServer) return;
     _isLoadingConversations = true;
     notifyListeners();
     try {
@@ -198,10 +213,4 @@ class AppState extends ChangeNotifier {
         '-${hex(b.sublist(6, 8))}-${hex(b.sublist(8, 10))}'
         '-${hex(b.sublist(10))}';
   }
-
-  // ── Auth ───────────────────────────────────────────────────────────────────
-
-  Future<String?> getIdToken() => _auth.getIdToken();
-
-  Nutzerprofil? get profil => _nutzerprofil;
 }

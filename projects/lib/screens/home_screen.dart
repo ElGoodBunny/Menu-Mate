@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../main.dart';
 import 'chat_screen.dart';
 import 'nearby_screen.dart';
@@ -14,6 +14,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
+  /// Bereiche entstehen erst beim ersten Öffnen. Sonst fragt „In der Nähe“
+  /// schon beim Start der App nach dem Standort.
+  final Set<int> _opened = {0};
+
   static const _screens = [
     ChatScreen(),
     NearbyScreen(),
@@ -23,10 +27,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _screens),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          for (final (i, screen) in _screens.indexed)
+            _opened.contains(i) ? screen : const SizedBox.shrink(),
+        ],
+      ),
       bottomNavigationBar: _BottomNav(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (i) => setState(() => _selectedIndex = i),
+        onDestinationSelected: (i) => setState(() {
+          _selectedIndex = i;
+          _opened.add(i);
+        }),
       ),
     );
   }

@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../main.dart';
 import '../models.dart';
-import '../services/auth_service.dart';
 import '../widgets/expandable_section.dart';
 import '../widgets/tag_input_field.dart';
 
@@ -64,15 +63,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _religion     = p.religion;
   }
 
-  void _save() {
-    context.read<AppState>().updateProfile(Nutzerprofil(
-      allergien:    _allergien,
-      praeferenzen: _praeferenzen,
-      ziele:        _ziele,
-      religion:     _religion,
-    ));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profil gespeichert'), duration: Duration(seconds: 2)),
+  Future<void> _save() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await context.read<AppState>().updateProfile(Nutzerprofil(
+          allergien: List.of(_allergien),
+          praeferenzen: List.of(_praeferenzen),
+          ziele: List.of(_ziele),
+          religion: _religion,
+        ));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          saved ? 'Profil gespeichert' : 'Profil konnte nicht gespeichert werden',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 
@@ -102,10 +107,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          // ── User header ───────────────────────────────────────────────────
-          _UserHeader(),
-
-          const SizedBox(height: 4),
+          if (context.watch<AppState>().profileError case final error?) ...[
+            Text(
+              error,
+              style: GoogleFonts.inter(fontSize: 14, color: AppColors.error),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Text(
+            'Bleibt auf diesem Gerät.',
+            style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSec),
+          ),
+          const SizedBox(height: 8),
 
           // ── Religion ─────────────────────────────────────────────────────
           Card(
@@ -188,25 +201,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: const Text('Profil speichern'),
           ),
 
-          const SizedBox(height: 10),
-
-          // ── Logout ────────────────────────────────────────────────────────
-          OutlinedButton.icon(
-            onPressed: () => context.read<AuthService>().signOut(),
-            icon: const Icon(Icons.logout_rounded, size: 16, color: AppColors.error),
-            label: Text(
-              'Abmelden',
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.error,
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              side: BorderSide(color: AppColors.error.withValues(alpha: 0.3)),
-            ),
-          ),
         ],
       ),
     );
@@ -214,67 +208,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 // ── Sub-widgets ───────────────────────────────────────────────────────────────
-
-class _UserHeader extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<AuthService>(
-      builder: (context, auth, _) {
-        final user     = auth.currentUser;
-        final photoUrl = user?.photoURL;
-        final name     = user?.displayName ?? 'Mein Profil';
-        final email    = user?.email ?? '';
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: AppColors.primaryLight,
-                backgroundImage: photoUrl != null && photoUrl.isNotEmpty
-                    ? NetworkImage(photoUrl)
-                    : null,
-                child: photoUrl == null || photoUrl.isEmpty
-                    ? Text(
-                        name.isNotEmpty ? name[0].toUpperCase() : 'M',
-                        style: GoogleFonts.inter(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      )
-                    : null,
-              ),
-              const SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.text,
-                    ),
-                  ),
-                  if (email.isNotEmpty)
-                    Text(
-                      email,
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
 
 class _SectionLabel extends StatelessWidget {
   final IconData icon;
