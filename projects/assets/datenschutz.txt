@@ -1,0 +1,25 @@
+# Kurz gesagt
+Dein Profil mit Allergien und Ernährungsregeln verlässt dein Gerät nicht. Es gibt kein Konto, keine Werbung und keine Auswertung deines Verhaltens.
+
+# Verantwortlich
+[NAME, ANSCHRIFT UND E-MAIL EINTRAGEN]
+
+# Fotos von Speisekarten
+Wenn du eine Karte lesen lässt, entfernt die App zuerst Aufnahmeort, Zeit und Kameradaten aus dem Foto. Dann geht es verschlüsselt über unseren Server an Anthropic in den USA. Dort liest eine künstliche Intelligenz den Text. Unser Server speichert weder Foto noch Ergebnis. Anthropic löscht beides nach spätestens 30 Tagen. Schlägt dort die automatische Prüfung auf Missbrauch an, kann es bis zu zwei Jahre dauern.
+Das passiert nur mit deiner Einwilligung. Du kannst sie im Profil unter „Datenschutz“ jederzeit zurücknehmen. Bitte fotografiere nur die Karte und keine Menschen.
+
+# Standort
+Die App fragt nur danach, wenn du „Meinen Standort verwenden“ antippst. Vor der Suche nach Restaurants rundet sie die Position auf etwa einen Kilometer. Unser Server merkt sich die gefundenen Restaurants für dieses Gebiet, aber nicht, wer gefragt hat. Suchst du nach einem Ort, beantwortet das der Kartendienst deines Geräts, also Apple oder Google.
+Die Landkarte lädt Bilder von OpenStreetMap. Dabei sieht die OpenStreetMap Foundation deine IP-Adresse und den Ausschnitt.
+
+# Schutz vor Missbrauch
+Damit niemand den Server überlastet, zählen wir Anfragen pro Tag. Dafür nutzt die App eine zufällige Kennung. Der Server speichert davon und von deiner IP-Adresse nur einen täglich wechselnden Prüfwert. Er löscht ihn mit den ersten Anfragen nach dem Folgetag. Der Betreiber der Technik, Supabase, führt außerdem kurzzeitig technische Protokolle mit IP-Adressen. Der Server steht in Frankfurt.
+
+# Auf deinem Gerät
+Profil, gelesene Karten und deine Einwilligung liegen nur auf dem Gerät. Karten löschst du, indem du sie auf der Startseite nach links wischst. Wenn du die App löschst, ist alles weg.
+
+# Deine Rechte
+Du kannst Auskunft, Berichtigung, Löschung und Einschränkung verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutzbehörde beschweren. Da wir dich nicht kennen, können wir Daten auf dem Server meist keiner Person zuordnen.
+
+# Stand
+Dezember 2026

@@ -1,14 +1,20 @@
+/// Adressen kommen beim Bauen über `--dart-define`, siehe README.
 class Config {
-  /// Adresse des Servers, der Speisekarten liest. Wird beim Bauen gesetzt:
-  /// `flutter run --dart-define=API_BASE_URL=https://...`
-  ///
-  /// Ohne Wert startet die App trotzdem, alles mit KI meldet dann
-  /// [serverMissing].
-  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+  /// Adresse der Supabase-Funktionen, etwa
+  /// https://projekt.supabase.co/functions/v1
+  static const server = String.fromEnvironment('SERVER');
 
-  static const bool hasServer = apiBaseUrl != '';
+  /// Öffentlicher Schlüssel des Supabase-Projekts. Kein Geheimnis.
+  static const schluessel = String.fromEnvironment('SERVER_SCHLUESSEL');
 
-  static const String serverMissing =
-      'Speisekarten lesen geht in dieser Testversion noch nicht. '
-      'Der neue Server wird gerade aufgebaut.';
+  /// Austauschbar, falls OpenStreetMap den Zugang für die App beendet.
+  static const kacheln = String.fromEnvironment(
+    'KARTEN_KACHELN',
+    defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  );
+
+  static const appId = 'com.menumate.app';
+
+  /// Wer die Fotos liest. Steht in der Einwilligung und muss zum Server passen.
+  static const kiAnbieter = 'Anthropic (USA)';
 }

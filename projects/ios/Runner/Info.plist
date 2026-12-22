@@ -66,6 +66,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Mit der Kamera fotografierst du Speisekarten, damit Menu Mate die Gerichte lesen kann.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

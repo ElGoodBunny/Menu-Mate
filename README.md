@@ -9,18 +9,24 @@ weiterentwickelt.
 
 ## Stand
 
-- Die App startet ohne Anmeldung. Das Profil bleibt auf dem Gerät.
-- Speisekarten lesen und Chat gehen noch nicht: Der neue Server auf Supabase
-  fehlt noch. Die App sagt das an den betroffenen Stellen.
-- Die Oberfläche ist noch die alte.
+- Profil, Abgleich, Beispielkarte, Verlauf und Einwilligung laufen auf dem Gerät.
+- Karten liest eine Supabase-Funktion über Claude. Sie braucht den Schlüssel
+  `ANTHROPIC_API_KEY`. Fotos und Karten speichert sie nicht.
+- „In der Nähe“ holt Restaurants über eine zweite Funktion aus OpenStreetMap.
+
+Das Urteil fällt nie die KI. Sie liest nur, was auf der Karte steht. Feste Regeln
+in `projects/lib/abgleich/` vergleichen das mit dem Profil. „Passt“ braucht einen
+Beleg auf der Karte, alles Unklare heißt „Nachfragen“.
 
 ## Aufbau
 
 - `projects/`: die Flutter-App
-- `backend/`: der alte .NET-Server aus dem Uni-Projekt. Er dient als Vorlage und
-  wird durch Supabase ersetzt. Die App nutzt ihn nicht mehr.
+- `supabase/`: Datenbank und Serverfunktionen
+- `store/`: Texte und Angaben für App Store und Play Store
+- `backend/`: der alte .NET-Server aus dem Uni-Projekt. Die App nutzt ihn nicht
+  mehr. Er kann weg, sobald das Kartenlesen mit echten Karten geprüft ist.
 
-## Starten
+## App starten
 
 Gebraucht wird Flutter 3.50 oder neuer.
 
@@ -28,10 +34,35 @@ Gebraucht wird Flutter 3.50 oder neuer.
 cd projects
 flutter pub get
 flutter test
-flutter run
+flutter run --dart-define-from-file=server.json
 ```
 
-Die Serveradresse kommt beim Bauen dazu:
-`flutter run --dart-define=API_BASE_URL=https://...`
+`server.json` liegt nicht im Repo und sieht so aus:
+
+```json
+{
+  "SERVER": "https://PROJEKT.supabase.co/functions/v1",
+  "SERVER_SCHLUESSEL": "öffentlicher anon-Schlüssel des Projekts"
+}
+```
+
+Ohne diese Datei läuft die App auch, dann geht nur die Beispielkarte.
+
+## Server
+
+```bash
+cd supabase/functions
+deno check --config deno.json */index.ts
+deno test --allow-read --allow-env --config deno.json
+supabase functions deploy
+```
+
+Einstellungen sind Umgebungsvariablen der Funktionen:
+
+- `ANTHROPIC_API_KEY`: ohne ihn meldet das Kartenlesen „noch nicht eingerichtet“
+- `GRENZE_GERAET`, `GRENZE_NETZ`, `GRENZE_GESAMT`: Seiten pro Tag je Gerät, je
+  Internetanschluss und insgesamt, sonst 20, 40 und 100
+- `OVERPASS_ADRESSE`, `OVERPASS_KENNUNG`: andere Quelle für Restaurants und der
+  Name, mit dem sich der Server dort meldet
 
 Zugangsschlüssel gehören nie in dieses Repo.

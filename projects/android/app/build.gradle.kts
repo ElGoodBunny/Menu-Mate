@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Liegt nur auf dem Rechner, der für den Store baut, siehe store/README.md.
+val schluessel = Properties().apply {
+    val datei = rootProject.file("key.properties")
+    if (datei.exists()) datei.inputStream().use { load(it) }
 }
 
 android {
@@ -15,7 +23,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.menumate.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +36,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (schluessel.isNotEmpty()) {
+            create("store") {
+                storeFile = file(schluessel.getProperty("storeFile"))
+                storePassword = schluessel.getProperty("storePassword")
+                keyAlias = schluessel.getProperty("keyAlias")
+                keyPassword = schluessel.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Ohne Store-Schlüssel entsteht eine Testversion, die der Play
+            // Store nicht annimmt.
+            signingConfig = signingConfigs.findByName("store") ?: signingConfigs.getByName("debug")
         }
     }
 }

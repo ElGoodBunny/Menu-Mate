@@ -1,5 +1,5 @@
-name: projects
-description: "MenuMate"
+name: menu_mate
+description: "Menu Mate liest Speisekarten und zeigt, was zu deinem Profil passt."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -10,17 +10,18 @@ dependencies:
   flutter:
     sdk: flutter
 
-  google_fonts: ^9.0.0
-  flutter_markdown_plus: ^1.0.7
   provider: ^6.1.2
   http: ^1.2.2
   image_picker: ^1.1.2
-  google_mlkit_text_recognition: ^1.0.3
   geolocator: ^14.2.0
 
-  cupertino_icons: ^2.0.0
   shared_preferences: ^2.5.6
   material_ui: ^1.14.0
+  image: ^4.13.1
+  flutter_svg: ^2.6.0
+  geocoding: ^5.1.0
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:
@@ -31,3 +32,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/OFL.txt
+    - assets/datenschutz.txt
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist.ttf
