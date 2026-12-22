@@ -57,7 +57,7 @@ keine Auskunft im Restaurant und ist kein Medizinprodukt. Frag bei Allergien imm
 
 ## Angaben zum Datenschutz
 
-- Fotos: gehen zum Lesen an den Server und an Anthropic, nicht mit einer Person
+- Fotos und eingetippte Gerichtnamen: gehen zum Lesen an den Server und an Anthropic, nicht mit einer Person
   verknüpft, nicht für Werbung. Zweck: Funktion der App. Nur nach Einwilligung.
 - Ungefährer Standort: auf etwa einen Kilometer gerundet, Zweck: Funktion der App.
 - Zufällige Kennung: Schutz vor Missbrauch.

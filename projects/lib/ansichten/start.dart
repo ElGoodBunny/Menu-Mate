@@ -6,10 +6,14 @@ import '../app_zustand.dart';
 import '../daten/beispielkarte.dart';
 import '../daten/speisekarte.dart';
 import '../design/bausteine.dart';
+import '../design/farben.dart';
 import '../design/symbole.dart';
 import '../design/thema.dart';
 import '../dienste/fotos.dart';
+import '../dienste/server.dart';
+import 'einwilligung.dart';
 import 'ergebnis.dart';
+import 'gericht.dart';
 import 'scan.dart';
 
 class Start extends StatefulWidget {
@@ -104,6 +108,7 @@ class _StartState extends State<Start> {
               ),
             ],
           ),
+        const _Eintippen(),
         Kachel.liste(
           titel: zustand.karten.isEmpty
               ? 'Zum Ausprobieren'
@@ -118,6 +123,98 @@ class _StartState extends State<Start> {
       ],
     );
   }
+}
+
+/// Zweiter Weg ohne Karte: „Kann ich Pad Thai essen?“
+class _Eintippen extends StatefulWidget {
+  const _Eintippen();
+
+  @override
+  State<_Eintippen> createState() => _EintippenState();
+}
+
+class _EintippenState extends State<_Eintippen> {
+  final _feld = TextEditingController();
+  bool _laedt = false;
+  String? _fehler;
+
+  @override
+  void dispose() {
+    _feld.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pruefe() async {
+    final name = _feld.text.trim();
+    if (name.isEmpty || _laedt) return;
+    final zustand = context.read<AppZustand>();
+    final server = context.read<Server>();
+    if (!await hatEinwilligung(context) || !mounted) return;
+    setState(() {
+      _laedt = true;
+      _fehler = null;
+    });
+    try {
+      final gericht = await server.beurteile(name, await zustand.geraet());
+      if (!mounted) return;
+      _feld.clear();
+      final karte = Speisekarte(
+        id: 'getippt',
+        restaurant: 'Ohne Karte',
+        gelesenAm: DateTime.now(),
+        gerichte: [gericht],
+        getippt: true,
+      );
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => GerichtSeite(karte, gericht)),
+      );
+    } on ServerFehler catch (e) {
+      _fehler = e.text;
+    } catch (e) {
+      debugPrint('Gericht nicht geprüft: $e');
+      _fehler = 'Das hat nicht geklappt. Versuch es noch einmal.';
+    } finally {
+      if (mounted) setState(() => _laedt = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Kachel(
+    titel: 'Keine Karte zur Hand?',
+    kinder: [
+      const SizedBox(height: 8),
+      TextField(
+        controller: _feld,
+        maxLength: 80,
+        enabled: !_laedt,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => _pruefe(),
+        decoration: InputDecoration(
+          hintText: 'Gericht, etwa Pad Thai',
+          counterText: '',
+          filled: true,
+          fillColor: context.farben.feld,
+          suffixIcon: IconButton(
+            tooltip: 'Gericht prüfen',
+            onPressed: _laedt ? null : _pruefe,
+            icon: const Zeichen(Symbol.suche),
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+      if (_laedt || _fehler != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(_fehler ?? 'Wird geprüft …'),
+          ),
+        ),
+    ],
+  );
 }
 
 class _KartenZeile extends StatelessWidget {

@@ -227,6 +227,29 @@ void main() {
     });
   });
 
+  test('Eingetipptes Gericht passt nie, weil der Beleg fehlt', () {
+    const g = Gericht(name: 'Gemüsesuppe');
+    final b = Abgleich(
+      const Profil(
+        allergien: {Stoff.erdnuss},
+        ernaehrung: Ernaehrung.vegan,
+        meidet: {Meidung.alkohol},
+      ),
+      Speisekarte(
+        id: 't',
+        restaurant: '',
+        gelesenAm: DateTime(2026),
+        gerichte: const [g],
+        getippt: true,
+      ),
+    ).bewerte(g);
+    expect({for (final x in b.befunde) x.urteil}, {Urteil.nachfragen});
+    expect(
+      b.frage,
+      'Enthält „Gemüsesuppe“ Erdnuss, etwas vom Tier oder Alkohol?',
+    );
+  });
+
   test('Beispielkarte entspricht dem Entwurf', () {
     final liste = Abgleich(
       const Profil(

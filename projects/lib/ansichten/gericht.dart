@@ -87,7 +87,7 @@ class GerichtSeite extends StatelessWidget {
               ),
             ],
           ),
-        if (aufKarte.isNotEmpty)
+        if (aufKarte.isNotEmpty && !karte.getippt)
           Kachel(
             titel: 'Steht auf der Karte',
             kinder: [
@@ -98,9 +98,12 @@ class GerichtSeite extends StatelessWidget {
                 ),
             ],
           ),
-        const Hinweis(
-          'Aus der Karte gelesen, nicht vom Restaurant bestätigt. '
-          'Frag bei Allergien immer nach.',
+        Hinweis(
+          karte.getippt
+              ? 'Geschätzt nach üblichen Rezepten. Jedes Restaurant kocht '
+                    'anders. Frag bei Allergien immer nach.'
+              : 'Aus der Karte gelesen, nicht vom Restaurant bestätigt. '
+                    'Frag bei Allergien immer nach.',
         ),
       ],
     );

@@ -4,9 +4,10 @@ Dein Profil mit Allergien und Ernährungsregeln verlässt dein Gerät nicht. Es 
 # Verantwortlich
 [NAME, ANSCHRIFT UND E-MAIL EINTRAGEN]
 
-# Fotos von Speisekarten
+# Fotos und eingetippte Gerichte
 Wenn du eine Karte lesen lässt, entfernt die App zuerst Aufnahmeort, Zeit und Kameradaten aus dem Foto. Dann geht es verschlüsselt über unseren Server an Anthropic in den USA. Dort liest eine künstliche Intelligenz den Text. Unser Server speichert weder Foto noch Ergebnis. Anthropic löscht beides nach spätestens 30 Tagen. Schlägt dort die automatische Prüfung auf Missbrauch an, kann es bis zu zwei Jahre dauern.
-Das passiert nur mit deiner Einwilligung. Du kannst sie im Profil unter „Datenschutz“ jederzeit zurücknehmen. Bitte fotografiere nur die Karte und keine Menschen.
+Tippst du stattdessen den Namen eines Gerichts ein, geht nur dieser Text denselben Weg.
+Beides passiert nur mit deiner Einwilligung. Du kannst sie im Profil unter „Datenschutz“ jederzeit zurücknehmen. Schreib keine Allergien in das Feld und fotografiere nur die Karte und keine Menschen.
 
 # Standort
 Die App fragt nur danach, wenn du „Meinen Standort verwenden“ antippst. Vor der Suche nach Restaurants rundet sie die Position auf etwa einen Kilometer. Unser Server merkt sich die gefundenen Restaurants für dieses Gebiet, aber nicht, wer gefragt hat. Suchst du nach einem Ort, beantwortet das der Kartendienst deines Geräts, also Apple oder Google.

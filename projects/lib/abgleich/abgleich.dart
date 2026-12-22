@@ -86,15 +86,33 @@ class Abgleich {
 
   Bewertung bewerte(Gericht gericht) {
     final lage = _Lage(karte, gericht);
-    return Bewertung(gericht, [
+    final befunde = [
       for (final s in Stoff.allergene)
         if (profil.allergien.contains(s)) _allergie(lage, s),
       for (final e in profil.eigene) _eigene(lage, e),
       if (profil.ernaehrung != Ernaehrung.alles) _ernaehrung(lage),
       for (final m in Meidung.values)
         if (profil.meidet.contains(m)) _meidung(lage, m),
+    ];
+    return Bewertung(gericht, [
+      for (final b in befunde)
+        if (karte.getippt && b.urteil == Urteil.passt) _ohneBeleg(b) else b,
     ]);
   }
+
+  Befund _ohneBeleg(Befund b) => Befund(
+    regel: b.regel,
+    urteil: Urteil.nachfragen,
+    kurz: 'nichts bekannt',
+    grund: 'Ohne Karte lässt sich das nicht sicher sagen',
+    frage: switch (b.regel) {
+      'Vegetarisch' => 'Fleisch oder Fisch',
+      'Vegan' => 'etwas vom Tier',
+      'Nicht halal' => 'etwas, das nicht halal ist',
+      'Nicht koscher' => 'etwas, das nicht koscher ist',
+      final regel => regel.replaceFirst(' im Essen', ''),
+    },
+  );
 
   Befund _allergie(_Lage lage, Stoff s) {
     final name = s.anzeige;
@@ -136,8 +154,12 @@ class Abgleich {
         grund: '$name ist bei diesem Gericht nicht angegeben',
       );
     }
-    return offen('keine Angabe', 'Die Karte sagt nichts zu $name');
+    return offen('keine Angabe', _keineAngabe(name));
   }
+
+  String _keineAngabe(String wort) => karte.getippt
+      ? 'Ob $wort drin ist, weiß nur das Restaurant'
+      : 'Die Karte sagt nichts zu $wort';
 
   Befund _eigene(_Lage lage, String wort) {
     final klein = wort.toLowerCase();
@@ -153,7 +175,7 @@ class Abgleich {
       regel: wort,
       urteil: Urteil.nachfragen,
       kurz: 'keine Angabe',
-      grund: 'Die Karte sagt nichts zu $wort',
+      grund: _keineAngabe(wort),
       frage: wort,
     );
   }

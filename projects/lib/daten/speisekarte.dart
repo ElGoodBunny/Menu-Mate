@@ -147,6 +147,7 @@ class Speisekarte {
     this.legende = const [],
     this.ort,
     this.beispiel = false,
+    this.getippt = false,
   });
 
   final String id;
@@ -158,6 +159,10 @@ class Speisekarte {
   /// OpenStreetMap-Kennung des Restaurants, etwa „node/123“.
   final String? ort;
   final bool beispiel;
+
+  /// Kein Foto, nur ein eingetippter Name. Dann ist nichts belegt und kein
+  /// Urteil lautet „Passt“. Wird nie gespeichert.
+  final bool getippt;
 
   /// Fügt Seiten zusammen. Die Legende einer Seite gilt für alle, oft steht sie
   /// nur ganz hinten.

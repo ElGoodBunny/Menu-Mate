@@ -217,6 +217,48 @@ void main() {
     expect(zustand.karten, hasLength(1));
   });
 
+  testWidgets('Gericht eintippen: Pad Thai bei Erdnussallergie', (
+    tester,
+  ) async {
+    http.Request? anfrage;
+    final zustand = await starte(
+      tester,
+      profil: erdnuss,
+      antwort: (r) async {
+        anfrage = r;
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode(
+              _seite(
+                gerichte: [
+                  {
+                    ..._pollo,
+                    'name': 'Pad Thai',
+                    'deutsch': '',
+                    'vermutet': [
+                      {
+                        'stoff': 'erdnuss',
+                        'grund': 'Pad Thai enthält meist Erdnuss',
+                      },
+                    ],
+                  },
+                ],
+              ),
+            ),
+          ),
+          200,
+        );
+      },
+    );
+    await tester.enterText(find.byType(TextField), 'pad thai');
+    await tippe(tester, find.byTooltip('Gericht prüfen'));
+    await tippe(tester, find.text('Einverstanden'));
+    expect(find.text('Pad Thai enthält meist Erdnuss'), findsOneWidget);
+    expect(find.text('Nachfragen'), findsOneWidget);
+    expect(jsonDecode(anfrage!.body), {'gericht': 'pad thai'});
+    expect(zustand.karten, isEmpty);
+  });
+
   testWidgets('Datenschutz ist vor der Zustimmung lesbar', (tester) async {
     await starte(tester);
     await tippe(tester, find.text('Kamera öffnen'));

@@ -10,8 +10,8 @@ weiterentwickelt.
 ## Stand
 
 - Profil, Abgleich, Beispielkarte, Verlauf und Einwilligung laufen auf dem Gerät.
-- Karten liest eine Supabase-Funktion über Claude. Sie braucht den Schlüssel
-  `ANTHROPIC_API_KEY`. Fotos und Karten speichert sie nicht.
+- Karten und eingetippte Gerichte wertet eine Supabase-Funktion mit Claude aus. Sie braucht den Schlüssel
+  `ANTHROPIC_API_KEY`. Fotos, Eingaben und Karten speichert sie nicht.
 - „In der Nähe“ holt Restaurants über eine zweite Funktion aus OpenStreetMap.
 
 Das Urteil fällt nie die KI. Sie liest nur, was auf der Karte steht. Feste Regeln

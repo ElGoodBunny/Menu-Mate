@@ -130,7 +130,7 @@ class ProfilSeite extends StatelessWidget {
           titel: 'Datenschutz',
           kinder: mitLinien(context, [
             _Schalter(
-              'Fotos zum Lesen an ${Config.kiAnbieter} senden',
+              'Fotos und eingetippte Gerichte an ${Config.kiAnbieter} senden',
               an: zustand.einwilligung,
               beimWechsel: zustand.setzeEinwilligung,
             ),

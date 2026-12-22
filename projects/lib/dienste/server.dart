@@ -30,7 +30,25 @@ class Server {
   final String schluessel;
 
   /// Liest ein Foto. Mehrere Seiten schickt die App gleichzeitig einzeln.
-  Future<GeleseneSeite> leseSeite(Uint8List jpeg, String geraet) async {
+  Future<GeleseneSeite> leseSeite(Uint8List jpeg, String geraet) => _lies(
+    {'seite': base64Encode(jpeg)},
+    geraet,
+    'Auf diesem Foto ist keine Speisekarte.',
+  );
+
+  /// Beurteilt ein eingetipptes Gericht nach üblichen Rezepten.
+  Future<Gericht> beurteile(String name, String geraet) async {
+    const unbekannt = 'Dieses Gericht kenne ich nicht.';
+    final seite = await _lies({'gericht': name}, geraet, unbekannt);
+    if (seite.gerichte.isEmpty) throw const ServerFehler(unbekannt);
+    return seite.gerichte.first;
+  }
+
+  Future<GeleseneSeite> _lies(
+    Map<String, String> inhalt,
+    String geraet,
+    String unpassend,
+  ) async {
     final json = await _sende(
       'karte-lesen',
       const Duration(seconds: 155),
@@ -41,11 +59,11 @@ class Server {
           'content-type': 'application/json',
           'x-geraet': geraet,
         },
-        body: jsonEncode({'seite': base64Encode(jpeg)}),
+        body: jsonEncode(inhalt),
       ),
     );
     if (json['istSpeisekarte'] != true) {
-      throw const ServerFehler('Auf diesem Foto ist keine Speisekarte.');
+      throw ServerFehler(unpassend);
     }
     return GeleseneSeite.fromJson(json);
   }

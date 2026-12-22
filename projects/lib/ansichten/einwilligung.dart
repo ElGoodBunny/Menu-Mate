@@ -65,7 +65,7 @@ class Einwilligung extends StatelessWidget {
         kinder: mitLinien(context, const [
           _Grund(
             Symbol.bild,
-            'Foto der Karte',
+            'Foto oder eingetipptes Gericht',
             'Geht zum Lesen an ${Config.kiAnbieter}. Menu Mate speichert es '
                 'nicht. Der Anbieter löscht es nach spätestens 30 Tagen, bei '
                 'Verdacht auf Missbrauch später.',
