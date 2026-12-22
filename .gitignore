@@ -1,0 +1,26 @@
+# IDE / editors
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+*.userosscache
+.idea/
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Serena AI assistant (local tool, not source code)
+.serena/
+
+# Claude Code (local settings)
+.claude/
+
+# Secrets
+.env
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist

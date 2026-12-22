@@ -1,0 +1,35 @@
+name: projects
+description: "MenuMate"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  google_fonts: ^6.2.1
+  flutter_markdown_plus: ^1.0.7
+  provider: ^6.1.2
+  http: ^1.2.2
+  image_picker: ^1.1.2
+  google_mlkit_text_recognition: ^0.14.0
+  geolocator: ^12.0.0
+
+  # Firebase
+  firebase_core: ^3.13.0
+  firebase_auth: ^5.5.0
+  google_sign_in: ^6.2.2
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,25 @@
+# Secrets — never commit these
+.env
+secrets/
+
+# Firebase service account keys (contain private keys)
+serviceAccountKey.json
+*firebase*adminsdk*.json
+*service-account*.json
+*serviceaccount*.json
+
+# Certificates / keys
+*.pfx
+*.p12
+*.pem
+*.key
+
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
+
+# EF Core migrations (keep these — they're code)
+# !**/Migrations/
