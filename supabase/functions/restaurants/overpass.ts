@@ -16,9 +16,20 @@ const kennung = Deno.env.get("OVERPASS_KENNUNG") ?? "restaurant-umkreis/1.0";
 
 /** Einzige Stelle, die die Quelle der Restaurants kennt. */
 export async function ausOverpass(breite: number, laenge: number): Promise<Restaurant[]> {
+  try {
+    return await hole(breite, laenge);
+  } catch {
+    // Der Dienst läuft auf mehreren Rechnern, von denen manchmal einer hakt.
+    await new Promise((weiter) => setTimeout(weiter, 1500));
+    return await hole(breite, laenge);
+  }
+}
+
+async function hole(breite: number, laenge: number): Promise<Restaurant[]> {
+  // Die Grenze schneidet nicht nach Entfernung ab, deshalb liegt sie so hoch.
   const frage = `[out:json][timeout:20];
 nwr["amenity"~"^(restaurant|cafe|fast_food|biergarten|pub)$"]["name"](around:1500,${breite},${laenge});
-out center 400;`;
+out center 2000;`;
   const antwort = await fetch(adresse, {
     method: "POST",
     headers: {
@@ -26,7 +37,7 @@ out center 400;`;
       "user-agent": kennung,
     },
     body: new URLSearchParams({ data: frage }),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
   const text = await antwort?.text().catch(() => "") ?? "";
   // Fehler kommen je nach Server auch mit Status 200, dann als HTML.
